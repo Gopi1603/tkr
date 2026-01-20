@@ -10,6 +10,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('Remote_User.urls')),
     path('service/', include('Service_Provider.urls')),
+    path('violence-detection/', include('violence_detection.urls')),  # Violence detection URLs
 ]
 
 if settings.DEBUG:

@@ -6,3 +6,13 @@ opencv-python-headless==4.10.0.84
 gunicorn==21.2.0
 whitenoise==6.6.0
 google-api-python-client==2.108.0
+# Violence Detection Dependencies
+transformers>=4.30.0
+torch>=2.0.0  # PyTorch for ML inference
+torchvision>=0.15.0
+accelerate>=0.20.0  # For efficient model loading
+Pillow>=9.5.0
+requests>=2.28.0
+matplotlib>=3.7.0
+gradio_client>=0.7.0  # For stable HF Space integration
+yt-dlp>=2023.10.0  # YouTube video downloader

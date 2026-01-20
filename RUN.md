@@ -49,6 +49,17 @@ This will install:
 - opencv-python-headless 4.10.0.84
 - gunicorn 21.2.0
 - whitenoise 6.6.0
+- google-api-python-client 2.108.0
+- **Violence Detection Dependencies:**
+  - transformers >= 4.30.0
+  - torch >= 2.0.0 (PyTorch for ML inference)
+  - torchvision >= 0.15.0
+  - accelerate >= 0.20.0 (efficient model loading)
+  - Pillow >= 9.5.0
+  - requests >= 2.28.0
+  - matplotlib >= 3.7.0
+  - gradio_client >= 0.7.0 (HF Space integration)
+  - yt-dlp >= 2023.10.0 (YouTube downloader)
 
 ### Step 5: Create Database Tables
 ```bash
@@ -191,9 +202,12 @@ python manage.py create_demo_users
 
 - ✨ **Auto-Fetch YouTube Data:** Paste video URL and data fills automatically
 - 🤖 **AI Content Detection:** ML-based analysis of YouTube content
+- � **Violence Detection:** AI-powered video violence detection with dual models
+
 - 📊 **Analytics Dashboard:** View predictions and statistics
 - 👥 **User Management:** Registration and profile management
 - 📈 **Admin Panel:** Model training and user analytics
+- 📉 **Visual Charts:** Matplotlib-based violence analysis charts
 
 ---
 
@@ -213,6 +227,8 @@ Refer to these files in the project:
 - `API_SETUP_QUICK_GUIDE.md` - YouTube API configuration
 - `DEPLOYMENT_GUIDE.md` - Production deployment instructions
 - `TESTING_GUIDE.md` - Testing guidelines
+- `VIOLENCE_DETECTION_GUIDE.md` - Complete violence detection documentation
+- `QUICK_REFERENCE.md` - Violence detection quick start
 
 ---
 

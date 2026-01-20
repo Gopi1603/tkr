@@ -46,6 +46,11 @@
 - User Registration: http://127.0.0.1:8000/Register1/
 - User Login: http://127.0.0.1:8000/login/
 
+### 🚨 Violence Detection (NEW!)
+- **Main Page**: http://127.0.0.1:8000/violence-detection/
+- **Analysis History**: http://127.0.0.1:8000/violence-detection/history/
+- **Detection Results**: http://127.0.0.1:8000/violence-detection/result/<id>/
+
 ### User Pages (After Login)
 - User Profile: http://127.0.0.1:8000/ViewYourProfile/
 - Predict Content: http://127.0.0.1:8000/Predict_YouTube_Content_Type/
@@ -92,11 +97,24 @@ It shows inappropriate scenes that are harmful for children.
 ## 🛠️ TECHNICAL DETAILS
 
 ### Technologies Used:
-- Django 5.2.10
-- Python 3.11.9
+- Django 5.1.4
+- Python 3.12+
 - SQLite Database
 - Chart.js for visualizations
 - Machine Learning: Naive Bayes, SVM, Logistic Regression, Decision Tree
+
+### Violence Detection Stack:
+- **Gradio Client >= 0.7.0**: Official HF Space integration (stable, production-ready)
+- **Primary Model**: Hugging Face Space (Gopiiis/violence-detection-demo)
+- **Transformers >= 4.30.0**: AI model framework
+- **PyTorch >= 2.0.0**: Deep learning backend
+- **Torchvision >= 0.15.0**: Computer vision utilities
+- **Accelerate >= 0.20.0**: Efficient model loading
+- **OpenCV-headless 4.10.0.84**: Video frame extraction
+- **Matplotlib >= 3.7.0**: Chart generation
+- **Pillow >= 9.5.0**: Image processing
+- **yt-dlp >= 2023.10.0**: YouTube video downloader
+- **Requests >= 2.28.0**: HTTP library
 
 ### Project Structure:
 ```
@@ -104,20 +122,35 @@ project file/
 ├── content_detection/          # Main project settings
 ├── Remote_User/                # User app (registration, login, prediction)
 ├── Service_Provider/           # Admin app (dashboard, analytics)
+├── violence_detection/         # NEW: Violence detection app
+│   ├── views.py               # API integration & frame analysis
+│   ├── models.py              # VideoAnalysis model
+│   ├── templates/             # Beautiful UI templates
+│   └── migrations/            # Database migrations
 ├── templates/                  # HTML templates
 ├── static/                     # CSS, JS, images
+├── media/                      # NEW: Charts & temp frames
 ├── manage.py                   # Django management
 └── db.sqlite3                  # Database
 ```
 
 ## 🚀 FEATURES
 
+### YouTube Content Detection
 1. ✅ User Registration & Authentication
 2. ✅ Content Prediction using ML
 3. ✅ Admin Dashboard
 4. ✅ Analytics & Charts
 5. ✅ Model Training & Accuracy Display
 6. ✅ Real-time Classification (True/False Content)
+
+### 🚨 Violence Detection System (NEW!)
+7. ✅ **Dual AI Models**: Hugging Face Space + Transformers
+8. ✅ **Primary Detection**: Video-level violence classification
+9. ✅ **Visual Charts**: Matplotlib-based violence distribution graphs
+10. ✅ **Confidence Scores**: Threshold-based predictions
+11. ✅ **Analysis History**: Track all past detections
+12. ✅ **Beautiful UI**: Modern gradient design with animations
 
 ## 📊 MODEL ACCURACY (Demo Values)
 - Naive Bayes: 92.5%
@@ -131,21 +164,32 @@ project file/
 - The prediction currently uses keyword-based classification (demo mode)
 - Full ML model can be integrated with actual training dataset
 
-## 🆘 TROUBLESHOOTING
+## 🚨 VIOLENCE DETECTION - QUICK START
 
-### If server stops:
-Run in terminal:
-```powershell
-cd "c:\Users\reddy\OneDrive\Desktop\project file"
-& ".\.venv\Scripts\python.exe" manage.py runserver
+### How to Use:
+1. **Navigate** to http://127.0.0.1:8000/violence-detection/
+2. **Paste** any public video URL
+3. **Click** "Detect Violence"
+4. **View** prediction with confidence score and visual charts
+
+### Features:
+- ✅ **Instant Detection**: Get results in 30-60 seconds
+- ✅ **Dual AI Models**: Hugging Face Space for reliable predictions
+- ✅ **Visual Charts**: See violence distribution and confidence scores
+- ✅ **Detailed Results**: Comprehensive analysis with threshold detection
+- ✅ **History Tracking**: Review all past analyses
+
+### Configuration:
+Edit `.env` file:
+```env
+HF_VIOLENCE_API_URL=https://gopiiis-violence-detection-demo.hf.space/run/predict
 ```
 
-### If login fails:
-Users must be registered first. Use registration page or demo credentials above.
-
-### If pages don't load:
-Check that server is running and accessible at http://127.0.0.1:8000/
+### Documentation:
+- **Complete Guide**: `VIOLENCE_DETECTION_GUIDE.md`
+- **Quick Reference**: `QUICK_REFERENCE.md`
+- **Implementation**: `IMPLEMENTATION_SUMMARY.md`
 
 ---
-**Last Updated:** January 9, 2026
-**Status:** ✅ All Systems Operational
+**Last Updated:** January 20, 2026
+**Status:** ✅ All Systems Operational (YouTube Content + Violence Detection)

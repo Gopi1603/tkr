@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'Remote_User',
     'Service_Provider',
+    'violence_detection',  # Violence detection app
 ]
 
 MIDDLEWARE = [
@@ -135,3 +136,29 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Session settings
 SESSION_COOKIE_AGE = 3600  # 1 hour
 SESSION_SAVE_EVERY_REQUEST = True
+# =============================================================================
+# VIOLENCE DETECTION - HUGGING FACE API CONFIGURATION
+# =============================================================================
+# Primary violence detection model - Your deployed HF Space
+HF_VIOLENCE_API_URL = os.environ.get(
+    'HF_VIOLENCE_API_URL',
+    'https://gopiiis-violence-detection-demo.hf.space/run/predict'
+)
+
+# Secondary frame analysis model - Transformers library
+FRAME_ANALYSIS_MODEL = 'jaranohaal/vit-base-violence-detection'
+
+# Video frame extraction settings
+FRAMES_TO_EXTRACT = 8  # Number of frames to extract for analysis
+FRAME_EXTRACTION_INTERVAL = 1  # Extract frame every N seconds
+
+# Media settings for temporary video/frame storage
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+# Temporary directory for video frames
+TEMP_FRAMES_DIR = MEDIA_ROOT / 'temp_frames'
+os.makedirs(TEMP_FRAMES_DIR, exist_ok=True)
+
+# Violence detection thresholds
+VIOLENCE_THRESHOLD = 0.5  # Confidence threshold for violence classification
