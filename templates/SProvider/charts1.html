@@ -1,0 +1,420 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - ML Accuracy Chart{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    :root {
+        --admin-primary: #667eea;
+        --admin-secondary: #764ba2;
+        --neutral-50: #fafafa;
+        --neutral-100: #f5f5f5;
+        --neutral-200: #e5e5e5;
+        --neutral-700: #404040;
+        --neutral-800: #262626;
+        --neutral-900: #171717;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: var(--neutral-50);
+        color: var(--neutral-900);
+    }
+
+    .admin-header {
+        background: linear-gradient(135deg, var(--admin-primary) 0%, var(--admin-secondary) 100%);
+        padding: 3rem 2rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 40px rgba(102, 126, 234, 0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .admin-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+    }
+
+    .admin-header h1 {
+        color: white !important;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .admin-header p {
+        color: rgba(255, 255, 255, 0.9) !important;
+        font-size: 1.1rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .chart-controls {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        background: white;
+        padding: 1rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .chart-btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        text-decoration: none !important;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .chart-btn-back {
+        background: var(--neutral-200);
+        color: var(--neutral-700) !important;
+    }
+
+    .chart-btn-back:hover {
+        background: var(--neutral-700);
+        color: white !important;
+    }
+
+    .chart-btn-type {
+        background: var(--neutral-200);
+        color: var(--neutral-700) !important;
+    }
+
+    .chart-btn-type:hover {
+        background: var(--admin-primary);
+        color: white !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .chart-btn-active {
+        background: linear-gradient(135deg, var(--admin-primary) 0%, var(--admin-secondary) 100%);
+        color: white !important;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .chart-info {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        border-left: 4px solid var(--admin-primary);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .chart-info h3 {
+        color: var(--neutral-900) !important;
+        margin-bottom: 0.5rem;
+        font-size: 1.3rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .chart-info p {
+        color: var(--neutral-700) !important;
+        line-height: 1.6;
+    }
+
+    .chart-container {
+        background: white;
+        padding: 2rem;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .algorithm-legend {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .legend-card {
+        background: var(--neutral-50);
+        padding: 1rem;
+        border-radius: 10px;
+        border-left: 4px solid;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.3s ease;
+    }
+
+    .legend-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .legend-icon {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+        flex-shrink: 0;
+    }
+
+    .legend-name {
+        font-weight: 700;
+        color: var(--neutral-900);
+        font-size: 0.95rem;
+        flex: 1;
+    }
+
+    .accuracy-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .badge-high { background: #d4edda; color: #155724; }
+    .badge-medium { background: #fff3cd; color: #856404; }
+    .badge-low { background: #f8d7da; color: #721c24; }
+
+    @media (max-width: 768px) {
+        .admin-header h1 {
+            font-size: 1.8rem;
+        }
+
+        .chart-controls {
+            flex-direction: column;
+        }
+
+        .chart-btn {
+            justify-content: center;
+        }
+
+        .chart-container {
+            padding: 1rem;
+        }
+
+        .algorithm-legend {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="admin-header">
+    <h1><i class="fas fa-brain"></i> Machine Learning Performance</h1>
+    <p>Algorithm accuracy comparison and analysis</p>
+</div>
+
+<div class="chart-controls">
+    <a href="{% url 'train_model' %}" class="chart-btn chart-btn-back">
+        <i class="fas fa-arrow-left"></i> Back to Training
+    </a>
+    <a href="{% url 'charts1' 'bar' %}" class="chart-btn chart-btn-type {% if chart_type == 'bar' %}chart-btn-active{% endif %}">
+        <i class="fas fa-chart-bar"></i> Bar Chart
+    </a>
+    <a href="{% url 'charts1' 'line' %}" class="chart-btn chart-btn-type {% if chart_type == 'line' %}chart-btn-active{% endif %}">
+        <i class="fas fa-chart-line"></i> Line Chart
+    </a>
+</div>
+
+<div class="chart-info">
+    <h3><i class="fas fa-info-circle"></i> Model Performance Metrics</h3>
+    <p>
+        This chart compares the accuracy of different machine learning algorithms trained on the YouTube content dataset. 
+        {% if chart_type == 'bar' %}
+        <strong>Bar Chart</strong> clearly shows which algorithm performs best.
+        {% else %}
+        <strong>Line Chart</strong> visualizes the accuracy trend across all models.
+        {% endif %}
+        Higher percentages indicate better prediction accuracy.
+    </p>
+</div>
+
+<div class="chart-container">
+    <div class="algorithm-legend">
+        {% for item in form %}
+        <div class="legend-card" style="border-left-color: 
+            {% if forloop.counter0 == 0 %}#3498db
+            {% elif forloop.counter0 == 1 %}#f39c12
+            {% elif forloop.counter0 == 2 %}#10b981
+            {% else %}#9b59b6{% endif %};">
+            <div class="legend-icon" style="background: 
+                {% if forloop.counter0 == 0 %}#3498db
+                {% elif forloop.counter0 == 1 %}#f39c12
+                {% elif forloop.counter0 == 2 %}#10b981
+                {% else %}#9b59b6{% endif %};"></div>
+            <span class="legend-name">{{ item.names }}</span>
+            <span class="accuracy-badge {% if item.dcount >= 90 %}badge-high{% elif item.dcount >= 75 %}badge-medium{% else %}badge-low{% endif %}">
+                {{ item.dcount }}%
+            </span>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div style="position: relative; height: 500px;">
+        <canvas id="accuracyChart"></canvas>
+    </div>
+</div>
+
+<script>
+    const ctx = document.getElementById('accuracyChart');
+    const labels = [{% for item in form %}'{{ item.names }}',{% endfor %}];
+    const data = [{% for item in form %}{{ item.dcount|default:0 }},{% endfor %}];
+    
+    // Professional color scheme for ML algorithms
+    const algorithmColors = [
+        { bg: 'rgba(52, 152, 219, 0.7)', border: 'rgba(41, 128, 185, 1)' },  // Blue
+        { bg: 'rgba(243, 156, 18, 0.7)', border: 'rgba(211, 84, 0, 1)' },    // Orange
+        { bg: 'rgba(16, 185, 129, 0.7)', border: 'rgba(5, 150, 105, 1)' },   // Green
+        { bg: 'rgba(155, 89, 182, 0.7)', border: 'rgba(142, 68, 173, 1)' }   // Purple
+    ];
+    
+    const backgroundColors = data.map((_, index) => 
+        algorithmColors[index % algorithmColors.length].bg
+    );
+    
+    const borderColors = data.map((_, index) => 
+        algorithmColors[index % algorithmColors.length].border
+    );
+    
+    new Chart(ctx, {
+        type: '{{ chart_type }}',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Model Accuracy',
+                data: data,
+                backgroundColor: '{{ chart_type }}' === 'line' 
+                    ? 'rgba(102, 126, 234, 0.1)' 
+                    : backgroundColors,
+                borderColor: '{{ chart_type }}' === 'line' 
+                    ? 'rgba(102, 126, 234, 1)' 
+                    : borderColors,
+                borderWidth: 3,
+                {% if chart_type == 'line' %}
+                fill: true,
+                tension: 0.4,
+                pointRadius: 7,
+                pointHoverRadius: 9,
+                pointBackgroundColor: borderColors,
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2
+                {% else %}
+                borderRadius: 8,
+                borderSkipped: false
+                {% endif %}
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                title: {
+                    display: true,
+                    text: 'Algorithm Performance Comparison',
+                    font: {
+                        size: 22,
+                        weight: 'bold'
+                    },
+                    padding: 20,
+                    color: '#171717'
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(0, 0, 0, 0.85)',
+                    padding: 16,
+                    titleFont: {
+                        size: 15,
+                        weight: 'bold'
+                    },
+                    bodyFont: {
+                        size: 14
+                    },
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.dataset.label || '';
+                            if (label) {
+                                label += ': ';
+                            }
+                            label += context.parsed.y.toFixed(2) + '%';
+                            
+                            // Add performance indicator
+                            if (context.parsed.y >= 90) {
+                                label += ' (Excellent)';
+                            } else if (context.parsed.y >= 80) {
+                                label += ' (Very Good)';
+                            } else if (context.parsed.y >= 70) {
+                                label += ' (Good)';
+                            }
+                            return label;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        },
+                        font: {
+                            size: 13
+                        },
+                        color: '#404040'
+                    },
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                },
+                x: {
+                    ticks: {
+                        font: {
+                            size: 13,
+                            weight: 'bold'
+                        },
+                        color: '#404040'
+                    },
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

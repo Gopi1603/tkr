@@ -1,0 +1,473 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - ML Training{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    :root {
+        --admin-primary: #667eea;
+        --admin-secondary: #764ba2;
+        --success-color: #10b981;
+        --warning-color: #f59e0b;
+        --danger-color: #ef4444;
+        --neutral-50: #fafafa;
+        --neutral-100: #f5f5f5;
+        --neutral-200: #e5e5e5;
+        --neutral-700: #404040;
+        --neutral-800: #262626;
+        --neutral-900: #171717;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: var(--neutral-50);
+        color: var(--neutral-900);
+    }
+
+    .admin-header {
+        background: linear-gradient(135deg, var(--admin-primary) 0%, var(--admin-secondary) 100%);
+        padding: 3rem 2rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 40px rgba(102, 126, 234, 0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .admin-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        animation: float 6s ease-in-out infinite;
+    }
+
+    .admin-header::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: -5%;
+        width: 200px;
+        height: 200px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+        animation: float 8s ease-in-out infinite reverse;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+    }
+
+    .admin-header h1 {
+        color: white !important;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .admin-header p {
+        color: rgba(255, 255, 255, 0.9) !important;
+        font-size: 1.1rem;
+        position: relative;
+        z-index: 1;
+    }
+    .admin-nav {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        background: white;
+        padding: 1rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        text-decoration: none !important;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.95rem;
+        color: white !important;
+    }
+
+    .nav-btn i {
+        font-size: 1.1rem;
+    }
+
+    .nav-btn-primary {
+        background: var(--neutral-200);
+        color: var(--neutral-700) !important;
+    }
+
+    .nav-btn-primary:hover {
+        background: var(--admin-primary);
+        color: white !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .nav-btn-active {
+        background: linear-gradient(135deg, var(--admin-primary) 0%, var(--admin-secondary) 100%);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .nav-btn-danger {
+        background: var(--danger-color);
+        margin-left: auto;
+        color: white !important;
+    }
+
+    .nav-btn-danger:hover {
+        background: #dc2626;
+        color: white !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+    .success-banner {
+        background: linear-gradient(135deg, var(--success-color), #059669);
+        padding: 1.5rem 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        text-align: center;
+        box-shadow: 0 4px 20px rgba(16, 185, 129, 0.2);
+        color: white;
+    }
+
+    .success-banner h3 {
+        margin: 0;
+        font-size: 1.5rem;
+        color: white !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .success-banner p {
+        margin: 0.5rem 0 0 0;
+        opacity: 0.95;
+        color: white !important;
+    }
+
+    .accuracy-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .page-title {
+        text-align: center;
+        margin-bottom: 2rem;
+        color: var(--neutral-900);
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .accuracy-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        margin-bottom: 1.5rem;
+    }
+
+    .accuracy-item {
+        display: flex;
+        align-items: center;
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--neutral-200);
+        transition: all 0.3s ease;
+    }
+
+    .accuracy-item:last-child {
+        border-bottom: none;
+    }
+
+    .accuracy-item:hover {
+        background-color: var(--neutral-50);
+    }
+
+    .accuracy-label {
+        flex: 1;
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: var(--neutral-900);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .accuracy-label i {
+        font-size: 1.2rem;
+        color: var(--admin-primary);
+    }
+
+    .accuracy-bar-container {
+        flex: 2;
+        background-color: var(--neutral-100);
+        border-radius: 20px;
+        height: 36px;
+        margin: 0 1rem;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .accuracy-bar {
+        height: 100%;
+        border-radius: 20px;
+        transition: width 0.8s ease;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 12px;
+        color: white;
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .accuracy-bar.high {
+        background: linear-gradient(90deg, #10b981, #059669);
+    }
+
+    .accuracy-bar.medium {
+        background: linear-gradient(90deg, #f59e0b, #d97706);
+    }
+
+    .accuracy-bar.low {
+        background: linear-gradient(90deg, #ef4444, #dc2626);
+    }
+
+    .accuracy-value {
+        font-weight: 700;
+        font-size: 1.3rem;
+        min-width: 100px;
+        text-align: right;
+        color: var(--neutral-900);
+    }
+
+    .chart-button {
+        text-align: center;
+        margin-top: 2rem;
+    }
+
+    .chart-btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        text-decoration: none !important;
+        font-weight: 600;
+        background: white;
+        color: var(--admin-primary) !important;
+        border: 2px solid var(--admin-primary);
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .chart-btn:hover {
+        background: var(--admin-primary);
+        color: white !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: var(--neutral-200);
+        margin-bottom: 1.5rem;
+    }
+
+    .empty-state h3 {
+        color: var(--neutral-700);
+        margin-bottom: 0.5rem;
+        font-size: 1.5rem;
+    }
+
+    .empty-state p {
+        color: var(--neutral-700);
+    }
+
+    @media (max-width: 768px) {
+        .admin-header h1 {
+            font-size: 1.8rem;
+        }
+
+        .admin-nav {
+            flex-direction: column;
+        }
+
+        .nav-btn {
+            justify-content: center;
+        }
+
+        .accuracy-item {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: stretch;
+        }
+
+        .accuracy-label,
+        .accuracy-bar-container,
+        .accuracy-value {
+            flex: auto;
+            width: 100%;
+        }
+
+        .accuracy-value {
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="admin-header">
+    <h1><i class="fas fa-brain"></i> Machine Learning Training Dashboard</h1>
+    <p>Violence Detection Model: EfficientNetB0 + BiLSTM | 2,000 Videos | 70/15/15 Split</p>
+</div>
+
+<nav class="admin-nav">
+    <a href="{% url 'View_Remote_Users' %}" class="nav-btn nav-btn-primary">
+        <i class="fas fa-users"></i> Registered Users
+    </a>
+    <a href="{% url 'View_Prediction_Of_YouTube_Content_Type' %}" class="nav-btn nav-btn-primary">
+        <i class="fas fa-search"></i> View Predictions
+    </a>
+    <a href="{% url 'View_Prediction_Of_YouTube_Content_Ratio' %}" class="nav-btn nav-btn-primary">
+        <i class="fas fa-chart-pie"></i> Analytics & Ratios
+    </a>
+    <a href="{% url 'train_model' %}" class="nav-btn nav-btn-active">
+        <i class="fas fa-brain"></i> Train ML Model
+    </a>
+    <a href="{% url 'index' %}" class="nav-btn nav-btn-danger">
+        <i class="fas fa-sign-out-alt"></i> Logout
+    </a>
+</nav>
+
+<div class="success-banner">
+    <h3><i class="fas fa-check-circle"></i> Deep Learning Model Training Completed Successfully!</h3>
+    <p>EfficientNetB0 + BiLSTM trained on 1,400 videos (70% train) | Accuracy: 68% | Recall: 88% | F1-Score: 73.3% | ROC-AUC: 0.779</p>
+</div>
+
+{% if objs %}
+<div class="accuracy-container">
+    <h2 class="page-title"><i class="fas fa-bullseye"></i> Model Accuracy Results</h2>
+    
+    <div class="accuracy-card">
+        {% for obj in objs %}
+        <div class="accuracy-item">
+            <div class="accuracy-label">
+                <i class="fas fa-microscope"></i> {{ obj.names }}
+            </div>
+            <div class="accuracy-bar-container">
+                <div class="accuracy-bar {% if obj.ratio >= 90 %}high{% elif obj.ratio >= 70 %}medium{% else %}low{% endif %}" 
+                     style="width: {{ obj.ratio }}%">
+                    <span>{{ obj.ratio }}%</span>
+                </div>
+            </div>
+            <div class="accuracy-value">{{ obj.ratio }}%</div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="chart-button">
+        <a href="{% url 'charts1' 'bar' %}" class="chart-btn">
+            <i class="fas fa-chart-bar"></i> View Accuracy Chart
+        </a>
+    </div>
+</div>
+
+<!-- Model Performance Visualizations -->
+<div style="background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); margin-top: 2rem;">
+    <h2 style="text-align: center; color: #667eea; margin-bottom: 2rem;">
+        <i class="fas fa-chart-pie"></i> Training Performance Analysis
+    </h2>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 2rem;">
+        <!-- Training Curves -->
+        <div style="text-align: center;">
+            <h3 style="color: #404040; margin-bottom: 1rem;"><i class="fas fa-chart-line"></i> Training History</h3>
+            <img src="{% static 'images/training_curves.png' %}" alt="Training Curves" style="width: 100%; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+            <p style="margin-top: 0.5rem; color: #666;">Loss and accuracy progression across training epochs</p>
+        </div>
+        
+        <!-- Confusion Matrix -->
+        <div style="text-align: center;">
+            <h3 style="color: #404040; margin-bottom: 1rem;"><i class="fas fa-table"></i> Confusion Matrix (Threshold=0.6)</h3>
+            <img src="{% static 'images/06_confusion_matrix_thr06.png' %}" alt="Confusion Matrix" style="width: 100%; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+            <p style="margin-top: 0.5rem; color: #666;"><strong>88% Recall</strong> - Successfully catches most violent content</p>
+        </div>
+        
+        <!-- Train/Val/Test Split -->
+        <div style="text-align: center;">
+            <h3 style="color: #404040; margin-bottom: 1rem;"><i class="fas fa-layer-group"></i> Dataset Split</h3>
+            <img src="{% static 'images/02_split_distribution.png' %}" alt="Dataset Split" style="width: 100%; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+            <p style="margin-top: 0.5rem; color: #666;">70% Training | 15% Validation | 15% Test - Proper ML methodology</p>
+        </div>
+    </div>
+</div>
+
+<!-- Dataset Technical Analysis -->
+<div style="background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); margin-top: 2rem;">
+    <h2 style="text-align: center; color: #667eea; margin-bottom: 2rem;">
+        <i class="fas fa-database"></i> Dataset Technical Analysis
+    </h2>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 2rem;">
+        <!-- Video Duration Distribution -->
+        <div style="text-align: center;">
+            <h3 style="color: #404040; margin-bottom: 1rem;"><i class="fas fa-clock"></i> Video Duration Distribution</h3>
+            <img src="{% static 'images/03_duration_hist.png' %}" alt="Duration Histogram" style="width: 100%; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+            <p style="margin-top: 0.5rem; color: #666;">Average ~5 seconds per video - Consistent duration across dataset</p>
+        </div>
+        
+        <!-- Frame Count Distribution -->
+        <div style="text-align: center;">
+            <h3 style="color: #404040; margin-bottom: 1rem;"><i class="fas fa-film"></i> Frame Count Distribution</h3>
+            <img src="{% static 'images/04_frames_hist.png' %}" alt="Frames Histogram" style="width: 100%; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+            <p style="margin-top: 0.5rem; color: #666;">~25 FPS - Uniform frame sampling for temporal analysis</p>
+        </div>
+        
+        <!-- Video Resolution Distribution -->
+        <div style="text-align: center;">
+            <h3 style="color: #404040; margin-bottom: 1rem;"><i class="fas fa-expand"></i> Video Resolution Distribution</h3>
+            <img src="{% static 'images/05_width_hist.png' %}" alt="Resolution Histogram" style="width: 100%; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+            <p style="margin-top: 0.5rem; color: #666;">Resized to 160×160 for efficient CNN processing</p>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<div class="empty-state">
+    <i class="fas fa-robot"></i>
+    <h3>Training Machine Learning Models...</h3>
+    <p>Please wait while the models are being trained.</p>
+</div>
+{% endif %}
+{% endblock %}

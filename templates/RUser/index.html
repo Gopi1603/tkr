@@ -1,0 +1,532 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - YouTube Content Detection{% endblock %}
+
+{% block content %}
+<style>
+    /* Modern Light Theme with Golden Ratio & Color Theory */
+    :root {
+        --primary-blue: #2563eb;
+        --primary-blue-light: #3b82f6;
+        --primary-blue-dark: #1d4ed8;
+        --accent-purple: #7c3aed;
+        --accent-pink: #ec4899;
+        --success-green: #10b981;
+        --warning-orange: #f59e0b;
+        --neutral-50: #fafafa;
+        --neutral-100: #f5f5f5;
+        --neutral-200: #e5e5e5;
+        --neutral-300: #d4d4d4;
+        --neutral-700: #404040;
+        --neutral-800: #262626;
+        --neutral-900: #171717;
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .modern-card {
+        background: white;
+        border-radius: 24px;
+        padding: 0;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--neutral-200);
+        overflow: hidden;
+    }
+
+    /* Hero Section with Golden Ratio proportions */
+    .hero-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 4.854rem 3rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+
+    .hero-section::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: -10%;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero-title {
+        font-size: 3rem;
+        font-weight: 800;
+        color: white;
+        margin-bottom: 1rem;
+        letter-spacing: -0.5px;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .hero-subtitle {
+        font-size: 1.125rem;
+        color: rgba(255,255,255,0.95);
+        max-width: 700px;
+        margin: 0 auto 2rem;
+        line-height: 1.75;
+        font-weight: 400;
+    }
+
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(255,255,255,0.2);
+        backdrop-filter: blur(10px);
+        padding: 0.75rem 1.5rem;
+        border-radius: 50px;
+        color: white;
+        font-weight: 600;
+        font-size: 1.125rem;
+        border: 1px solid rgba(255,255,255,0.3);
+    }
+
+    .hero-badge-value {
+        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        color: var(--neutral-900);
+        font-weight: 700;
+    }
+
+    /* Modern Action Cards with Golden Ratio */
+    .action-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 2rem;
+        padding: 3rem;
+    }
+
+    .action-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2.5rem;
+        border: 2px solid var(--neutral-200);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .action-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary-blue) 0%, var(--accent-purple) 100%);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s ease;
+    }
+
+    .action-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .action-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-xl);
+        border-color: var(--primary-blue-light);
+    }
+
+    .action-card-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-light) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+        color: white;
+        font-size: 1.75rem;
+        box-shadow: 0 8px 16px rgba(37, 99, 235, 0.2);
+    }
+
+    .admin-card .action-card-icon {
+        background: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);
+        box-shadow: 0 8px 16px rgba(236, 72, 153, 0.2);
+    }
+
+    .action-card h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--neutral-900);
+        margin-bottom: 0.75rem;
+    }
+
+    .action-card p {
+        color: var(--neutral-700);
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+    }
+
+    .action-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    /* Professional Button System */
+    .modern-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.875rem 1.75rem;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.9375rem;
+        text-decoration: none !important;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: none;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .modern-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: left 0.6s;
+        z-index: 0;
+    }
+
+    .modern-btn:hover::before {
+        left: 100%;
+    }
+
+    .modern-btn i, .modern-btn span, .modern-btn * {
+        position: relative;
+        z-index: 1;
+    }
+
+    .btn-primary-modern {
+        background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-light) 100%);
+        color: white !important;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-primary-modern:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+        text-decoration: none !important;
+        color: white !important;
+    }
+
+    .btn-secondary-modern {
+        background: white;
+        color: var(--primary-blue) !important;
+        border: 2px solid var(--primary-blue);
+    }
+
+    .btn-secondary-modern:hover {
+        background: var(--primary-blue);
+        color: white !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        text-decoration: none !important;
+    }
+
+    .btn-admin {
+        background: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);
+        color: white !important;
+        box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3);
+    }
+
+    .btn-admin:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(236, 72, 153, 0.4);
+        text-decoration: none !important;
+        color: white !important;
+    }
+
+    /* Technology Section */
+    .tech-section {
+        padding: 3rem;
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    }
+
+    .tech-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .tech-header h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--neutral-900);
+        margin-bottom: 0.75rem;
+    }
+
+    .tech-header p {
+        color: var(--neutral-700);
+        font-size: 1.125rem;
+        max-width: 700px;
+        margin: 0 auto;
+        line-height: 1.7;
+    }
+
+    .tech-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+    }
+
+    .tech-item {
+        background: white;
+        padding: 1.75rem;
+        border-radius: 16px;
+        border: 2px solid var(--neutral-200);
+        transition: all 0.3s ease;
+    }
+
+    .tech-item:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--primary-blue-light);
+    }
+
+    .tech-item-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary-blue);
+        font-size: 1.25rem;
+        margin-bottom: 1rem;
+    }
+
+    .tech-item h4 {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--neutral-900);
+        margin-bottom: 0.5rem;
+    }
+
+    .tech-item p {
+        color: var(--neutral-700);
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    /* Accuracy Showcase */
+    .accuracy-card {
+        background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%);
+        padding: 3rem;
+        border-radius: 20px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(124, 58, 237, 0.3);
+    }
+
+    .accuracy-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+
+    .accuracy-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .accuracy-label {
+        color: rgba(255,255,255,0.9);
+        font-size: 1.125rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .accuracy-value {
+        font-size: 5rem;
+        font-weight: 800;
+        color: white;
+        line-height: 1;
+        margin-bottom: 0.5rem;
+        text-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    .accuracy-description {
+        color: rgba(255,255,255,0.85);
+        font-size: 1.125rem;
+        font-weight: 500;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+
+    @media (max-width: 768px) {
+        .hero-title { font-size: 2rem; }
+        .action-grid, .tech-section { padding: 1.5rem; }
+        .accuracy-value { font-size: 3.5rem; }
+    }
+</style>
+
+<div class="modern-card">
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="hero-content">
+            <h1 class="hero-title">YouTube Content Detection AI</h1>
+            <p class="hero-subtitle">
+                Advanced AI-powered system using <strong>EfficientNetB0</strong> and <strong>BiLSTM</strong> 
+                for detecting inappropriate content in YouTube videos with deep learning precision
+            </p>
+            <div class="hero-badge">
+                <i class="fas fa-award"></i>
+                Accuracy: <span class="hero-badge-value">68%</span> | Recall: <span class="hero-badge-value">88%</span> | F1: <span class="hero-badge-value">73.3%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Cards Section -->
+    <div class="action-grid">
+        <div class="action-card">
+            <div class="action-card-icon">
+                <i class="fas fa-user"></i>
+            </div>
+            <h2>User Access</h2>
+            <p>Login or register to analyze YouTube content and get instant AI-powered detection results</p>
+            <div class="action-buttons">
+                <a href="{% url 'login' %}" class="modern-btn btn-primary-modern">
+                    <i class="fas fa-sign-in-alt"></i> User Login
+                </a>
+                <a href="{% url 'Register1' %}" class="modern-btn btn-secondary-modern">
+                    <i class="fas fa-user-plus"></i> Create Account
+                </a>
+            </div>
+        </div>
+
+        <div class="action-card admin-card">
+            <div class="action-card-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <h2>Admin Access</h2>
+            <p>Access advanced dashboard, analytics, insights, and system management tools</p>
+            <div class="action-buttons">
+                <a href="{% url 'serviceproviderlogin' %}" class="modern-btn btn-admin">
+                    <i class="fas fa-lock"></i> Admin Login
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Technology Section -->
+    <div class="tech-section">
+        <div class="tech-header">
+            <h3><i class="fas fa-brain"></i> Advanced AI Technology</h3>
+            <p>Our system leverages state-of-the-art deep learning techniques to ensure safer content for all viewers</p>
+        </div>
+
+        <div class="tech-grid">
+            <div class="tech-item">
+                <div class="tech-item-icon">
+                    <i class="fas fa-network-wired"></i>
+                </div>
+                <h4>EfficientNetB0</h4>
+                <p>Lightweight CNN architecture for efficient spatial feature extraction from video frames</p>
+            </div>
+
+            <div class="tech-item">
+                <div class="tech-item-icon">
+                    <i class="fas fa-project-diagram"></i>
+                </div>
+                <h4>BiLSTM Networks</h4>
+                <p>Bidirectional LSTM captures temporal motion patterns across video sequences</p>
+            </div>
+
+            <div class="tech-item">
+                <div class="tech-item-icon">
+                    <i class="fas fa-database"></i>
+                </div>
+                <h4>Real-World Dataset</h4>
+                <p>Trained on 2,000 balanced videos from Real Life Violence Situations Dataset</p>
+            </div>
+
+            <div class="tech-item">
+                <div class="tech-item-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h4>High Recall (88%)</h4>
+                <p>Optimized for safety - catches most violent content with minimal false negatives</p>
+            </div>
+        </div>
+
+        <!-- Accuracy Showcase -->
+        <div class="accuracy-card">
+            <div class="accuracy-content">
+                <div class="accuracy-label">Model Performance</div>
+                <div class="accuracy-value">ROC-AUC: 0.779</div>
+                <div class="accuracy-description">Trained on 2,000 real-world videos | 5.49M parameters | EfficientNetB0 + BiLSTM architecture</div>
+            </div>
+        </div>
+
+        <!-- Performance Visualizations -->
+        <div style="margin-top: 3rem; padding: 2rem; background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);">
+            <h3 style="text-align: center; margin-bottom: 2rem; color: #667eea; font-size: 1.8rem;">
+                <i class="fas fa-chart-line"></i> Model Performance Metrics
+            </h3>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
+                <!-- ROC Curve -->
+                <div style="text-align: center;">
+                    <h4 style="color: #404040; margin-bottom: 1rem;"><i class="fas fa-chart-area"></i> ROC Curve Analysis</h4>
+                    <img src="{% static 'images/07_roc_curve.png' %}" alt="ROC Curve" style="width: 100%; max-width: 500px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                    <p style="margin-top: 0.5rem; color: #666; font-size: 0.9rem;">ROC-AUC: 0.779 demonstrates strong classification performance</p>
+                </div>
+                
+                <!-- Class Distribution -->
+                <div style="text-align: center;">
+                    <h4 style="color: #404040; margin-bottom: 1rem;"><i class="fas fa-database"></i> Balanced Dataset</h4>
+                    <img src="{% static 'images/01_class_distribution.png' %}" alt="Class Distribution" style="width: 100%; max-width: 500px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                    <p style="margin-top: 0.5rem; color: #666; font-size: 0.9rem;">Perfectly balanced: 1,000 violence + 1,000 non-violence videos</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
