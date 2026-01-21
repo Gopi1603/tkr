@@ -1,0 +1,1071 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block title %}Analyze Content{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    :root {
+        --primary-gradient-start: #667eea;
+        --primary-gradient-end: #764ba2;
+        --success-color: #10b981;
+        --danger-color: #ef4444;
+        --warning-color: #f59e0b;
+        --info-color: #3b82f6;
+        --text-dark: #1f2937;
+        --text-light: #6b7280;
+        --neutral-50: #f9fafb;
+        --neutral-100: #f3f4f6;
+        --neutral-200: #e5e7eb;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: var(--neutral-50);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        color: var(--text-dark);
+    }
+
+    .analyzer-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .analyzer-header {
+        background: linear-gradient(135deg, var(--primary-gradient-start) 0%, var(--primary-gradient-end) 100%);
+        border-radius: 24px;
+        padding: 3rem 2.5rem;
+        margin-bottom: 2rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+    }
+
+    .analyzer-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        border-radius: 50%;
+        animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(5deg); }
+    }
+
+    .header-icon {
+        width: 100px;
+        height: 100px;
+        margin: 0 auto 1.5rem;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: #ff0000;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        position: relative;
+        z-index: 1;
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .analyzer-header h1 {
+        color: white;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .analyzer-header p {
+        color: rgba(255,255,255,0.95);
+        font-size: 1.1rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .content-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        border: 2px solid var(--neutral-200);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+    .info-banner {
+        background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+        border-radius: 16px;
+        padding: 1.75rem;
+        margin-bottom: 2rem;
+        border-left: 4px solid var(--info-color);
+    }
+
+    .info-banner h3 {
+        color: #1e40af;
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .info-banner ol {
+        margin: 0 0 0 1.5rem;
+        color: #1e3a8a;
+    }
+
+    .info-banner li {
+        margin: 0.5rem 0;
+        line-height: 1.6;
+    }
+
+    .info-banner .pro-tip {
+        margin-top: 1rem;
+        padding: 0.75rem;
+        background: rgba(59, 130, 246, 0.1);
+        border-radius: 8px;
+        color: #1e40af;
+        font-style: italic;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--neutral-200);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .section-title i {
+        color: var(--primary-gradient-start);
+    }
+
+    .auto-fill-banner {
+        background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        border: 2px solid var(--success-color);
+        text-align: center;
+    }
+
+    .auto-fill-banner p {
+        margin: 0;
+        color: #065f46;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        color: var(--text-dark);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .form-group label i {
+        color: var(--primary-gradient-start);
+        margin-right: 0.5rem;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        border: 2px solid var(--neutral-200);
+        border-radius: 12px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background: white;
+        color: var(--text-dark);
+        font-family: inherit;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: var(--primary-gradient-start);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .input-hint {
+        display: block;
+        margin-top: 0.5rem;
+        font-size: 0.85rem;
+        color: var(--text-light);
+    }
+
+    .input-hint.auto-fill {
+        color: var(--success-color);
+    }
+
+    .input-hint.required {
+        color: var(--danger-color);
+    }
+
+    .featured-input {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 2px solid var(--warning-color);
+    }
+
+    .featured-input .form-group {
+        margin: 0;
+    }
+
+    .featured-input input {
+        border: 2px solid var(--warning-color);
+        background: white;
+    }
+
+    .btn-submit {
+        width: 100%;
+        padding: 1.125rem;
+        background: linear-gradient(135deg, var(--primary-gradient-start) 0%, var(--primary-gradient-end) 100%);
+        color: white !important;
+        border: none;
+        border-radius: 14px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 2rem;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-violence {
+        width: 100%;
+        padding: 1.125rem;
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: white !important;
+        border: none;
+        border-radius: 14px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 6px 20px rgba(220, 53, 69, 0.3);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 2rem;
+    }
+
+    .btn-violence:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(220, 53, 69, 0.4);
+        background: linear-gradient(135deg, #c82333 0%, #bd2130 100%);
+    }
+
+    .btn-secondary {
+        padding: 0.875rem 1.75rem;
+        background: white;
+        color: var(--text-dark) !important;
+        border: 2px solid var(--neutral-200);
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-secondary:hover {
+        background: var(--neutral-100);
+        border-color: var(--primary-gradient-start);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    /* Result Styles */
+    .result-container {
+        background: white;
+        border-radius: 24px;
+        padding: 3rem 2.5rem;
+        margin-bottom: 2rem;
+        text-align: center;
+        animation: slideIn 0.5s ease-out;
+    }
+
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-icon {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 1.5rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4rem;
+        animation: scaleIn 0.6s ease-out;
+    }
+
+    @keyframes scaleIn {
+        from { transform: scale(0) rotate(-180deg); opacity: 0; }
+        to { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .result-true .result-icon {
+        background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        color: var(--success-color);
+    }
+
+    .result-false .result-icon {
+        background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+        color: var(--danger-color);
+    }
+
+    .result-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 1rem;
+    }
+
+    .result-true .result-title {
+        color: #065f46;
+    }
+
+    .result-false .result-title {
+        color: #991b1b;
+    }
+
+    .result-description {
+        font-size: 1.125rem;
+        margin-bottom: 2rem;
+        color: var(--text-light);
+    }
+
+    .video-report {
+        background: var(--neutral-50);
+        border-radius: 20px;
+        padding: 2rem;
+        margin: 2rem 0;
+        border: 2px solid var(--neutral-200);
+    }
+
+    .report-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--neutral-200);
+    }
+
+    .report-header h3 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    .video-info {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .info-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 16px;
+        border: 2px solid var(--neutral-200);
+    }
+
+    .info-card-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+        color: var(--primary-gradient-start);
+        font-weight: 700;
+    }
+
+    .info-card-content {
+        color: var(--text-dark);
+        line-height: 1.6;
+        word-break: break-word;
+    }
+
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin: 2rem 0;
+    }
+
+    .metric-card {
+        background: white;
+        padding: 1.75rem;
+        border-radius: 16px;
+        text-align: center;
+        border: 2px solid var(--neutral-200);
+        transition: all 0.3s ease;
+    }
+
+    .metric-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    .metric-icon {
+        font-size: 2.5rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .metric-value {
+        font-size: 1.75rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        color: var(--text-dark);
+    }
+
+    .metric-label {
+        color: var(--text-light);
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .metric-views { border-left: 4px solid #3b82f6; }
+    .metric-likes { border-left: 4px solid #10b981; }
+    .metric-dislikes { border-left: 4px solid #ef4444; }
+    .metric-comments { border-left: 4px solid #f59e0b; }
+
+    .metric-views .metric-icon { color: #3b82f6; }
+    .metric-likes .metric-icon { color: #10b981; }
+    .metric-dislikes .metric-icon { color: #ef4444; }
+    .metric-comments .metric-icon { color: #f59e0b; }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+    }
+
+    @media (max-width: 768px) {
+        .analyzer-container {
+            padding: 1rem;
+        }
+
+        .analyzer-header {
+            padding: 2rem 1.5rem;
+        }
+
+        .analyzer-header h1 {
+            font-size: 1.75rem;
+        }
+
+        .content-card {
+            padding: 1.5rem;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .result-title {
+            font-size: 1.75rem;
+        }
+
+        .metrics-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="analyzer-container">
+    <!-- Header -->
+    <div class="analyzer-header">
+        <div class="header-icon">
+            <i class="fab fa-youtube"></i>
+        </div>
+        <h1>YouTube Content Detection</h1>
+        <p>AI-powered analysis to detect inappropriate content</p>
+    </div>
+    {% if error %}
+    <!-- Error Message -->
+    <div class="content-card" style="background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); border-color: var(--danger-color);">
+        <p style="margin: 0; color: #991b1b; font-weight: 600; display: flex; align-items: center; gap: 0.75rem;">
+            <i class="fas fa-exclamation-circle" style="font-size: 1.5rem;"></i>
+            <span><strong>Error:</strong> {{ error }}</span>
+        </p>
+    </div>
+    {% endif %}
+    
+    {% if objs %}
+    <!-- Results Section -->
+    <div class="result-container {% if objs == 'True Content' %}result-true{% else %}result-false{% endif %}">
+        <div class="result-icon">
+            {% if objs == 'True Content' %}
+            <i class="fas fa-check-circle"></i>
+            {% else %}
+            <i class="fas fa-exclamation-triangle"></i>
+            {% endif %}
+        </div>
+        
+        <h2 class="result-title">{{ objs }}</h2>
+        
+        <p class="result-description">
+            {% if objs == 'True Content' %}
+            <i class="fas fa-shield-alt"></i> This content appears to be appropriate for viewing
+            {% else %}
+            <i class="fas fa-ban"></i> This content may contain inappropriate material
+            {% endif %}
+        </p>
+        
+        {% if video_data %}
+        <!-- Video Report -->
+        <div class="video-report">
+            <div class="report-header">
+                <h3>
+                    <i class="fab fa-youtube" style="color: #ff0000;"></i>
+                    Video Analysis Report
+                </h3>
+            </div>
+            
+            <!-- Video Information -->
+            <div class="video-info">
+                <div class="info-card">
+                    <div class="info-card-header">
+                        <i class="fas fa-heading"></i>
+                        <span>Title</span>
+                    </div>
+                    <div class="info-card-content">{{ video_data.title|default:"N/A" }}</div>
+                </div>
+                
+                <div class="info-card">
+                    <div class="info-card-header">
+                        <i class="fas fa-user-circle"></i>
+                        <span>Channel</span>
+                    </div>
+                    <div class="info-card-content">{{ video_data.channel|default:"N/A" }}</div>
+                </div>
+            </div>
+            
+            <!-- Engagement Metrics -->
+            <h4 style="text-align: center; color: var(--text-dark); margin: 2rem 0 1.5rem; font-size: 1.5rem; font-weight: 700;">
+                <i class="fas fa-chart-bar"></i> Engagement Metrics
+            </h4>
+            
+            <div class="metrics-grid">
+                <div class="metric-card metric-views">
+                    <div class="metric-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div class="metric-value">{{ video_data.views|format_number }}</div>
+                    <div class="metric-label">Views</div>
+                </div>
+                
+                <div class="metric-card metric-likes">
+                    <div class="metric-icon">
+                        <i class="fas fa-thumbs-up"></i>
+                    </div>
+                    <div class="metric-value">{{ video_data.likes|format_number }}</div>
+                    <div class="metric-label">Likes</div>
+                </div>
+                
+                <div class="metric-card metric-dislikes">
+                    <div class="metric-icon">
+                        <i class="fas fa-thumbs-down"></i>
+                    </div>
+                    <div class="metric-value">{{ video_data.dislikes|format_number }}</div>
+                    <div class="metric-label">Dislikes</div>
+                </div>
+                
+                <div class="metric-card metric-comments">
+                    <div class="metric-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="metric-value">{{ video_data.comments|format_number }}</div>
+                    <div class="metric-label">Comments</div>
+                </div>
+            </div>
+            
+            <!-- Confidence Level -->
+            <div style="margin-top: 2rem; padding: 1.5rem; background: {% if objs == 'True Content' %}linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%){% else %}linear-gradient(135deg, #fee2e2 0%, #fecaca 100%){% endif %}; border-radius: 16px; text-align: center; border: 2px solid {% if objs == 'True Content' %}#10b981{% else %}#ef4444{% endif %};">
+                <strong style="color: {% if objs == 'True Content' %}#065f46{% else %}#991b1b{% endif %}; font-size: 1.25rem;">
+                    <i class="fas fa-certificate"></i> Confidence Level: {{ video_data.confidence|default:"High" }}
+                </strong>
+            </div>
+            
+            {% if not video_data.api_used %}
+            <div style="margin-top: 1.5rem; padding: 1rem; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-radius: 12px; text-align: center; border-left: 4px solid #f59e0b;">
+                <small style="color: #92400e; font-weight: 600;">
+                    <i class="fas fa-info-circle"></i> Note: Manual data used. Configure YouTube API for automatic analysis.
+                </small>
+            </div>
+            {% endif %}
+            
+            {% if video_data.video_link %}
+            <div style="margin-top: 1.5rem; text-align: center;">
+                <a href="{{ video_data.video_link }}" target="_blank" style="display: inline-flex; align-items: center; gap: 0.75rem; padding: 1rem 2rem; background: #ff0000; color: white; text-decoration: none; border-radius: 12px; font-weight: 700; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(255, 0, 0, 0.3);" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 20px rgba(255, 0, 0, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(255, 0, 0, 0.3)'">
+                    <i class="fab fa-youtube"></i> Watch Video on YouTube
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <a href="{% url 'Predict_YouTube_Content_Type' %}" style="padding: 1rem 2rem; background: linear-gradient(135deg, var(--primary-gradient-start) 0%, var(--primary-gradient-end) 100%); color: white; text-decoration: none; border-radius: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 0.75rem; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 25px rgba(102, 126, 234, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(102, 126, 234, 0.3)'">
+                <i class="fas fa-redo"></i> Analyze Another Video
+            </a>
+            <a href="{% url 'ViewYourProfile' %}" class="btn-secondary">
+                <i class="fas fa-user"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <!-- Form Section -->
+    
+    <!-- Info Banner -->
+    <div class="info-banner">
+        <h3><i class="fas fa-info-circle"></i> How to Use:</h3>
+        <ol>
+            <li><strong>Paste your YouTube video link below</strong></li>
+            <li><strong>Wait 1-2 seconds</strong> - the system will automatically try to fetch video data</li>
+            <li>If auto-fetch works, all fields (title, views, likes, etc.) will be <strong>automatically filled</strong> ✨</li>
+            <li>If auto-fetch fails, manually enter the data from YouTube</li>
+            <li>Click "Analyze Content with AI" to see results</li>
+        </ol>
+        <div class="pro-tip">
+            <i class="fas fa-lightbulb"></i> <strong>Pro Tip:</strong> Configure YouTube API in config.py for automatic data fetching!
+        </div>
+    </div>
+    
+    <div class="content-card">
+        <form method="POST" id="predictionForm">
+            {% csrf_token %}
+            
+            <!-- Video Link Section -->
+            <h3 class="section-title">
+                <i class="fas fa-video"></i> Video Information
+            </h3>
+            
+            <div class="featured-input">
+                <div class="form-group">
+                    <label for="Video_link">
+                        <i class="fas fa-link"></i> YouTube Video Link *
+                    </label>
+                    <input type="text" id="Video_link" name="Video_link" required 
+                           placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ">
+                    <span class="input-hint required">
+                        <i class="fas fa-asterisk" style="font-size: 0.6rem;"></i> Required - Paste YouTube URL and wait for auto-fill ⚡
+                    </span>
+                </div>
+            </div>
+            
+            <div class="auto-fill-banner">
+                <p>
+                    <i class="fas fa-magic"></i> Fields below will auto-fill after pasting YouTube link (if API is configured)
+                </p>
+            </div>
+            
+            <!-- Basic Info -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="video_id">
+                        <i class="fab fa-youtube"></i> Video ID
+                    </label>
+                    <input type="text" id="video_id" name="video_id" 
+                           placeholder="dQw4w9WgXcQ">
+                    <span class="input-hint">From YouTube URL after v= (auto-filled)</span>
+                </div>
+                
+                <div class="form-group">
+                    <label for="category">
+                        <i class="fas fa-tag"></i> Category
+                    </label>
+                    <select id="category" name="category">
+                        <option value="">Select Category</option>
+                        <option value="Education">📚 Education</option>
+                        <option value="Entertainment">🎬 Entertainment</option>
+                        <option value="Gaming">🎮 Gaming</option>
+                        <option value="Music">🎵 Music</option>
+                        <option value="News">📰 News</option>
+                        <option value="Sports">⚽ Sports</option>
+                        <option value="Animation">🎨 Animation</option>
+                        <option value="Kids">👶 Kids</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="title">
+                        <i class="fas fa-heading"></i> Video Title (Auto-fills)
+                    </label>
+                    <input type="text" id="title" name="title" 
+                           placeholder="e.g., Never Gonna Give You Up">
+                    <span class="input-hint auto-fill">⚡ Auto-filled from YouTube</span>
+                </div>
+                
+                <div class="form-group">
+                    <label for="channel_title">
+                        <i class="fas fa-user-circle"></i> Channel Name (Auto-fills)
+                    </label>
+                    <input type="text" id="channel_title" name="channel_title" 
+                           placeholder="e.g., Rick Astley">
+                    <span class="input-hint auto-fill">⚡ Auto-filled from YouTube</span>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="content">
+                    <i class="fas fa-file-alt"></i> Content Description (Auto-fills)
+                </label>
+                <textarea id="content" name="content" rows="4" 
+                          placeholder="Will be automatically filled with video description..."></textarea>
+                <span class="input-hint auto-fill">⚡ Auto-filled - This is the main text analyzed by our AI</span>
+            </div>
+            
+            <!-- Engagement Metrics -->
+            <h3 class="section-title" style="margin-top: 2.5rem;">
+                <i class="fas fa-chart-line"></i> Engagement Metrics
+            </h3>
+            
+            <div style="padding: 1.25rem; background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); border-radius: 12px; border-left: 4px solid #10b981; margin-bottom: 1.5rem;">
+                <p style="margin: 0; color: #065f46; font-weight: 600;">
+                    <i class="fas fa-check-circle"></i> <strong>Auto-Fill:</strong> These fields will be automatically populated when you paste the YouTube link!
+                </p>
+                <p style="margin: 0.5rem 0 0; color: #065f46; font-size: 0.9rem;">
+                    <i class="fas fa-hand-point-right"></i> If auto-fill doesn't work, manually enter the numbers from the YouTube video page
+                </p>
+            </div>
+            
+            <div class="form-group">
+                <label for="views">
+                    <i class="fas fa-eye"></i> Views (Auto-fills)
+                </label>
+                <input type="number" id="views" name="views" 
+                       placeholder="e.g., 1000000">
+                <span class="input-hint auto-fill">⚡ Auto-filled from YouTube</span>
+            </div>
+            
+            <div class="form-group">
+                <label for="likes">
+                    <i class="fas fa-thumbs-up"></i> Likes (Auto-fills)
+                </label>
+                <input type="number" id="likes" name="likes" 
+                       placeholder="e.g., 50000">
+                <span class="input-hint auto-fill">⚡ Auto-filled from YouTube</span>
+            </div>
+            
+            <div class="form-group">
+                <label for="comment_count">
+                    <i class="fas fa-comments"></i> Comment Count (Auto-fills)
+                </label>
+                <input type="number" id="comment_count" name="comment_count" 
+                       placeholder="e.g., 25000">
+                <span class="input-hint auto-fill">⚡ Auto-filled from YouTube</span>
+            </div>
+            
+            <!-- Publication Details -->
+            <h3 class="section-title" style="margin-top: 2.5rem;">
+                <i class="fas fa-calendar"></i> Publication Details
+            </h3>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="publish_date">
+                        <i class="fas fa-calendar-alt"></i> Publish Date
+                    </label>
+                    <input type="date" id="publish_date" name="publish_date">
+                    <span class="input-hint auto-fill">⚡ Auto-filled from YouTube</span>
+                </div>
+                
+                <div class="form-group">
+                    <label for="publish_time">
+                        <i class="fas fa-clock"></i> Publish Time
+                    </label>
+                    <input type="time" id="publish_time" name="publish_time">
+                    <span class="input-hint auto-fill">⚡ Auto-filled from YouTube</span>
+                </div>
+            </div>
+            
+            <!-- Submit Buttons -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-brain"></i> Analyze Content with AI
+                </button>
+                
+                <button type="button" class="btn-violence" onclick="analyzeViolence()">
+                    <i class="fas fa-video"></i> Detect Violence
+                </button>
+            </div>
+            
+            <div style="text-align: center; margin-top: 1.5rem;">
+                <a href="{% url 'ViewYourProfile' %}" class="btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Example Section -->
+    <div style="margin-top: 2rem; padding: 2rem; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-radius: 20px; border: 2px solid #f59e0b;">
+        <h3 style="color: #92400e; margin-bottom: 1.5rem; font-size: 1.5rem; font-weight: 700; text-align: center;">
+            <i class="fas fa-lightbulb"></i> Example - How to Fill the Form
+        </h3>
+        <div style="background: white; padding: 1.5rem; border-radius: 12px; border-left: 4px solid #f59e0b;">
+            <h4 style="color: #92400e; margin-bottom: 1rem; font-size: 1.1rem;">
+                📝 Sample YouTube Video Data:
+            </h4>
+            <ul style="list-style: none; padding: 0; margin: 0; color: #78350f;">
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid #fef3c7;"><strong>Video Link:</strong> https://www.youtube.com/watch?v=dQw4w9WgXcQ</li>
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid #fef3c7;"><strong>Title:</strong> Never Gonna Give You Up</li>
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid #fef3c7;"><strong>Channel:</strong> Rick Astley</li>
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid #fef3c7;"><strong>Description:</strong> Official music video for Never Gonna Give You Up...</li>
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid #fef3c7;"><strong>Views:</strong> 1000000</li>
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid #fef3c7;"><strong>Likes:</strong> 50000</li>
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid #fef3c7;"><strong>Dislikes:</strong> 1000</li>
+                <li style="padding: 0.5rem 0;"><strong>Comments:</strong> 25000</li>
+            </ul>
+            <p style="margin: 1rem 0 0; color: #92400e; font-size: 0.9rem; font-style: italic;">
+                <i class="fas fa-copy"></i> Copy this format from your actual YouTube video to see real statistics in the results!
+            </p>
+        </div>
+    </div>
+</div>
+    {% endif %}
+</div>
+
+<script>
+    const form = document.getElementById('predictionForm');
+    const videoLinkInput = document.getElementById('Video_link');
+    
+    // Auto-fetch video data when YouTube link is pasted or changed
+    if (videoLinkInput) {
+        let fetchTimeout;
+        
+        videoLinkInput.addEventListener('input', function() {
+            clearTimeout(fetchTimeout);
+            const link = this.value.trim();
+            
+            if (link && (link.includes('youtube.com') || link.includes('youtu.be'))) {
+                // Show loading indicator
+                const loadingMsg = document.createElement('div');
+                loadingMsg.id = 'loading-msg';
+                loadingMsg.style.cssText = 'padding: 1rem; background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); border-radius: 8px; margin-top: 1rem; text-align: center; animation: slideIn 0.3s ease-out;';
+                loadingMsg.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <strong style="color: #1976d2;">Fetching video data from YouTube...</strong>';
+                
+                // Remove existing loading message
+                const existingMsg = document.getElementById('loading-msg');
+                if (existingMsg) existingMsg.remove();
+                
+                this.parentElement.appendChild(loadingMsg);
+                
+                // Fetch data after 1 second delay
+                fetchTimeout = setTimeout(() => {
+                    fetch(`?fetch_data=true&video_link=${encodeURIComponent(link)}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                // Populate form fields
+                                document.getElementById('title').value = data.data.title || '';
+                                document.getElementById('channel_title').value = data.data.channel_title || '';
+                                document.getElementById('content').value = data.data.description || '';
+                                document.getElementById('views').value = data.data.views || '0';
+                                document.getElementById('likes').value = data.data.likes || '0';
+                                document.getElementById('comment_count').value = data.data.comment_count || '0';
+                                
+                                // Parse and set publish date/time
+                                if (data.data.publish_date) {
+                                    try {
+                                        const publishDate = new Date(data.data.publish_date);
+                                        
+                                        // Format date as YYYY-MM-DD for HTML date input
+                                        const year = publishDate.getFullYear();
+                                        const month = String(publishDate.getMonth() + 1).padStart(2, '0');
+                                        const day = String(publishDate.getDate()).padStart(2, '0');
+                                        document.getElementById('publish_date').value = `${year}-${month}-${day}`;
+                                        
+                                        // Format time as HH:MM for HTML time input
+                                        const hours = String(publishDate.getHours()).padStart(2, '0');
+                                        const minutes = String(publishDate.getMinutes()).padStart(2, '0');
+                                        document.getElementById('publish_time').value = `${hours}:${minutes}`;
+                                    } catch (error) {
+                                        console.error('Error parsing publish date:', error);
+                                    }
+                                }
+                                
+                                // Map YouTube category ID to readable name
+                                if (data.data.category) {
+                                    const categoryMap = {
+                                        '1': 'Film & Animation', '2': 'Autos & Vehicles', '10': 'Music',
+                                        '15': 'Pets & Animals', '17': 'Sports', '18': 'Short Movies',
+                                        '19': 'Travel & Events', '20': 'Gaming', '21': 'Videoblogging',
+                                        '22': 'People & Blogs', '23': 'Comedy', '24': 'Entertainment',
+                                        '25': 'News & Politics', '26': 'Howto & Style', '27': 'Education',
+                                        '28': 'Science & Technology', '29': 'Nonprofits & Activism',
+                                        '30': 'Movies', '31': 'Anime/Animation', '32': 'Action/Adventure',
+                                        '33': 'Classics', '34': 'Documentary', '35': 'Drama',
+                                        '36': 'Family', '37': 'Foreign', '38': 'Horror',
+                                        '39': 'Sci-Fi/Fantasy', '40': 'Thriller', '41': 'Shorts',
+                                        '42': 'Shows', '43': 'Trailers', '44': 'Kids'
+                                    };
+                                    
+                                    const categoryName = categoryMap[data.data.category] || '';
+                                    const selectElement = document.getElementById('category');
+                                    
+                                    // Try to find matching option (case-insensitive)
+                                    for (let option of selectElement.options) {
+                                        if (option.text.toLowerCase().includes(categoryName.toLowerCase().split(' ')[0])) {
+                                            selectElement.value = option.value;
+                                            break;
+                                        }
+                                    }
+                                }
+                                
+                                // Extract video ID
+                                const videoIdMatch = link.match(/(?:v=|\/)([0-9A-Za-z_-]{11})/);
+                                if (videoIdMatch) {
+                                    document.getElementById('video_id').value = videoIdMatch[1];
+                                }
+                                
+                                // Show success message
+                                loadingMsg.style.background = 'linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%)';
+                                if (data.demo_mode) {
+                                    loadingMsg.innerHTML = '<i class="fas fa-check-circle"></i> <strong style="color: #155724;">Demo data loaded! 🎮</strong><br><small>DEMO MODE is active - Using sample data. Get a YouTube API key for real data!</small>';
+                                } else {
+                                    loadingMsg.innerHTML = '<i class="fas fa-check-circle"></i> <strong style="color: #155724;">Video data loaded successfully! ✨</strong><br><small>Review the auto-filled data below and click "Analyze Content with AI"</small>';
+                                }
+                                
+                                // Highlight filled fields
+                                const filledInputs = form.querySelectorAll('input[type="text"], input[type="number"], textarea, select');
+                                filledInputs.forEach(input => {
+                                    if (input.value) {
+                                        input.style.background = 'linear-gradient(135deg, #d4edda 0%, #f0f9ff 100%)';
+                                        input.style.borderColor = '#28a745';
+                                    }
+                                });
+                                
+                                // Remove highlight after 3 seconds
+                                setTimeout(() => {
+                                    filledInputs.forEach(input => {
+                                        input.style.background = '';
+                                        input.style.borderColor = '';
+                                    });
+                                }, 3000);
+                            } else {
+                                loadingMsg.style.background = 'linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%)';
+                                loadingMsg.innerHTML = '<i class="fas fa-exclamation-triangle"></i> <strong style="color: #856404;">YouTube API not configured</strong><br><small>' + (data.message || 'Enable DEMO_MODE in config.py or enter data manually') + '</small>';
+                            }
+                            
+                            // Remove message after 5 seconds
+                            setTimeout(() => loadingMsg.remove(), 5000);
+                        })
+                        .catch(error => {
+                            loadingMsg.style.background = 'linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%)';
+                            loadingMsg.innerHTML = '<i class="fas fa-times-circle"></i> <strong style="color: #721c24;">Error fetching data</strong><br><small>Please fill the form manually</small>';
+                            setTimeout(() => loadingMsg.remove(), 5000);
+                        });
+                }, 1000);
+            }
+        });
+        
+        // Extract video ID automatically
+        videoLinkInput.addEventListener('blur', function() {
+            const link = this.value.trim();
+            if (link) {
+                const videoIdMatch = link.match(/(?:v=|\/)([0-9A-Za-z_-]{11})/);
+                if (videoIdMatch) {
+                    document.getElementById('video_id').value = videoIdMatch[1];
+                }
+            }
+        });
+    }
+    
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const btn = this.querySelector('button[type="submit"]');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing Content...';
+            btn.disabled = true;
+        });
+    }
+    
+    // Violence Detection Function
+    function analyzeViolence() {
+        const videoLink = document.getElementById('Video_link').value.trim();
+        
+        if (!videoLink) {
+            alert('⚠️ Please enter a YouTube video link first!');
+            document.getElementById('Video_link').focus();
+            return;
+        }
+        
+        if (!videoLink.includes('youtube.com') && !videoLink.includes('youtu.be')) {
+            alert('⚠️ Please enter a valid YouTube URL!');
+            document.getElementById('Video_link').focus();
+            return;
+        }
+        
+        // Redirect to violence detection with the video URL
+        window.location.href = `/violence-detection/?video_url=${encodeURIComponent(videoLink)}`;
+    }
+</script>
+{% endblock %}

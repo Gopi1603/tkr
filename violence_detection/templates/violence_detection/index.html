@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Violence Detection System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header .icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        
+        .form-group input[type="url"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+        
+        .form-group input[type="url"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .info-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-top: 25px;
+            border-radius: 5px;
+        }
+        
+        .info-box h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .info-box ul {
+            margin-left: 20px;
+            color: #666;
+        }
+        
+        .info-box li {
+            margin-bottom: 5px;
+        }
+        
+        .messages {
+            margin-bottom: 20px;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .alert-error {
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+        }
+        
+        .alert-success {
+            background: #efe;
+            border: 1px solid #cfc;
+            color: #3c3;
+        }
+        
+        .alert-info {
+            background: #eef;
+            border: 1px solid #ccf;
+            color: #33c;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+        }
+        
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* YouTube Analysis Section */
+        .youtube-section {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 3px solid #e0e0e0;
+        }
+        
+        .youtube-section h2 {
+            color: #333;
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .youtube-section .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .loader {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .loader.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .result-container {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px solid #667eea;
+        }
+        
+        .result-container.active {
+            display: block;
+        }
+        
+        .result-header {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .result-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+        }
+        
+        .result-label {
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .error-container {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #fee;
+            border-radius: 10px;
+            border: 2px solid #c33;
+            color: #c33;
+        }
+        
+        .error-container.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="icon">🎬🔍</div>
+            <h1>Violence Detection</h1>
+            <p>AI-Powered Video Content Analysis</p>
+        </div>
+        
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        {% if video_url %}
+        <div class="alert alert-info" style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); border-left: 4px solid #10b981; margin-bottom: 20px;">
+            <strong>✅ Video URL loaded from YouTube Content Analyzer!</strong><br>
+            <small>The URL has been pre-filled. Click "Detect Violence" to analyze this video.</small>
+        </div>
+        {% endif %}
+        
+        <form method="POST" action="{% url 'violence_detection:detect' %}">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="video_url">📹 Video URL</label>
+                <input 
+                    type="url" 
+                    id="video_url" 
+                    name="video_url" 
+                    placeholder="https://example.com/video.mp4" 
+                    value="{{ video_url }}"
+                    required
+                >
+            </div>
+            
+            <button type="submit" class="btn">
+                🚀 Detect Violence
+            </button>
+        </form>
+        
+        <div class="info-box">
+            <h3>ℹ️ How it works:</h3>
+            <ul>
+                <li><strong>Primary Detection:</strong> Uses advanced AI model from Hugging Face Space</li>
+                <li><strong>Frame Analysis:</strong> Optional deep analysis of individual frames</li>
+                <li><strong>Instant Results:</strong> Get predictions with confidence scores</li>
+                <li><strong>Visual Charts:</strong> See detailed frame-by-frame breakdown</li>
+            </ul>
+        </div>
+        
+        <div class="info-box" style="margin-top: 15px; border-left-color: #28a745;">
+            <h3>✅ Supported Formats:</h3>
+            <ul>
+                <li>Direct video URLs (.mp4, .avi, .mov, .webm)</li>
+                <li>YouTube videos (paste video URL)</li>
+                <li>Publicly accessible video links</li>
+            </ul>
+        </div>
+        
+        <!-- YouTube Analysis Section -->
+        <div class="youtube-section">
+            <h2>🎥 YouTube Video Analysis</h2>
+            <p class="subtitle">Download & analyze YouTube videos with HF Space models</p>
+            
+            <div class="form-group">
+                <label for="youtube_url_input">YouTube URL</label>
+                <input 
+                    type="url" 
+                    id="youtube_url_input" 
+                    placeholder="https://www.youtube.com/watch?v=..." 
+                >
+            </div>
+            
+            <div class="button-group">
+                <button type="button" class="btn btn-primary" id="btn-primary-model" onclick="analyzeVideo('primary')">
+                    🚀 Analyze (Primary Model)
+                </button>
+                <button type="button" class="btn btn-secondary" id="btn-secondary-model" onclick="analyzeVideo('secondary')">
+                    🔄 Analyze (Backup Model)
+                </button>
+            </div>
+            
+            <!-- Loader -->
+            <div class="loader" id="loader">
+                <div class="spinner"></div>
+                <p style="margin-top: 10px; color: #667eea;">Processing video... This may take 30-60 seconds</p>
+            </div>
+            
+            <!-- Results Container -->
+            <div class="result-container" id="result-container">
+                <div class="result-header">✅ Analysis Results</div>
+                <div class="result-item">
+                    <span class="result-label">Model:</span>
+                    <span id="result-model"></span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Prediction:</span>
+                    <span id="result-label" style="font-size: 1.2em; font-weight: bold;"></span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Confidence:</span>
+                    <span id="result-confidence" style="font-size: 1.2em; font-weight: bold;"></span>
+                </div>
+                <div class="result-item" style="margin-top: 15px;">
+                    <span class="result-label">Full Response:</span>
+                    <pre id="result-raw" style="white-space: pre-wrap; margin-top: 5px; font-size: 0.9em;"></pre>
+                </div>
+            </div>
+            
+            <!-- Error Container -->
+            <div class="error-container" id="error-container">
+                <strong>❌ Error:</strong>
+                <p id="error-message"></p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Powered by <strong>Hugging Face</strong> & <strong>Transformers</strong></p>
+            <p><a href="{% url 'violence_detection:history' %}">📊 View Analysis History</a></p>
+        </div>
+    </div>
+    
+    <script>
+    async function analyzeVideo(model) {
+        const youtubeUrl = document.getElementById('youtube_url_input').value.trim();
+        const loader = document.getElementById('loader');
+        const resultContainer = document.getElementById('result-container');
+        const errorContainer = document.getElementById('error-container');
+        const btnPrimary = document.getElementById('btn-primary-model');
+        const btnSecondary = document.getElementById('btn-secondary-model');
+        
+        // Validate input
+        if (!youtubeUrl) {
+            alert('Please enter a YouTube URL');
+            return;
+        }
+        
+        // Reset UI
+        loader.classList.add('active');
+        resultContainer.classList.remove('active');
+        errorContainer.classList.remove('active');
+        btnPrimary.disabled = true;
+        btnSecondary.disabled = true;
+        
+        try {
+            // Call API
+            const response = await fetch('{% url "violence_detection:api_analyze" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    youtube_url: youtubeUrl,
+                    model: model
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                // Show results
+                document.getElementById('result-model').textContent = 
+                    model === 'primary' ? 'Primary Model (My Model)' : 'Secondary Model (Backup)';
+                document.getElementById('result-label').textContent = data.label;
+                document.getElementById('result-confidence').textContent = data.confidence + '%';
+                document.getElementById('result-raw').textContent = data.raw_response;
+                
+                resultContainer.classList.add('active');
+            } else {
+                // Show error
+                document.getElementById('error-message').textContent = data.error;
+                errorContainer.classList.add('active');
+            }
+        } catch (error) {
+            // Network or parsing error
+            document.getElementById('error-message').textContent = 
+                'Network error: ' + error.message;
+            errorContainer.classList.add('active');
+        } finally {
+            // Re-enable buttons
+            loader.classList.remove('active');
+            btnPrimary.disabled = false;
+            btnSecondary.disabled = false;
+        }
+    }
+    </script>
+</body>
+</html>

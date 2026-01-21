@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detection Results - Violence Detection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+        
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 3px solid #e0e0e0;
+        }
+        
+        .result-card.violent {
+            border-color: #dc3545;
+            background: #fff5f5;
+        }
+        
+        .result-card.non-violent {
+            border-color: #28a745;
+            background: #f0fff4;
+        }
+        
+        .prediction-label {
+            font-size: 2.5em;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .prediction-label.violent {
+            color: #dc3545;
+            background: white;
+            border: 2px solid #dc3545;
+        }
+        
+        .prediction-label.non-violent {
+            color: #28a745;
+            background: white;
+            border: 2px solid #28a745;
+        }
+        
+        .confidence-bar {
+            margin: 20px 0;
+        }
+        
+        .confidence-bar-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .progress-bar-container {
+            height: 40px;
+            background: #e0e0e0;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            border-radius: 20px;
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        .progress-bar.high {
+            background: linear-gradient(90deg, #dc3545 0%, #ff6b6b 100%);
+        }
+        
+        .progress-bar.medium {
+            background: linear-gradient(90deg, #ffc107 0%, #ffdd57 100%);
+        }
+        
+        .progress-bar.low {
+            background: linear-gradient(90deg, #28a745 0%, #5cb85c 100%);
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .info-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .info-item label {
+            display: block;
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .info-item value {
+            display: block;
+            color: #333;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        .video-info {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .video-info h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .video-url {
+            color: #667eea;
+            word-break: break-all;
+            font-size: 0.95em;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            border: none;
+            margin: 5px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .action-buttons {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+        
+        .threshold-info {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .threshold-info h4 {
+            color: #856404;
+            margin-bottom: 8px;
+        }
+        
+        .threshold-info p {
+            color: #856404;
+            margin: 0;
+        }
+        
+        .messages {
+            margin-bottom: 20px;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .alert-info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        
+        .alert-warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+        }
+        
+        .demo-notice {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%);
+            border: 2px solid #ffc107;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        .demo-notice h3 {
+            color: #856404;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        
+        .demo-notice p {
+            color: #856404;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Detection Results</h1>
+        </div>
+        
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        {% if demo_mode %}
+        <div class="demo-notice">
+            <h3>⚠️ Demo Mode Active</h3>
+            <p>Both AI models are currently unavailable. Results are generated using keyword-based demo mode for demonstration purposes.</p>
+        </div>
+        {% elif hf_space_mode %}
+        <div class="demo-notice" style="background: linear-gradient(135deg, #e7e4ff 0%, #d4cbf5 100%); border-color: #764ba2;">
+            <h3 style="color: #3d1f52;">🚀 HuggingFace Space Detection</h3>
+            <p style="color: #3d1f52;">Analysis completed using <strong>Primary HF Space Model</strong> (Gopiiis/violence-detection-demo).</p>
+        </div>
+        {% elif transformers_mode %}
+        <div class="demo-notice" style="background: linear-gradient(135deg, #d1f4dd 0%, #a3e4c2 100%); border-color: #28a745;">
+            <h3 style="color: #155724;">✅ Transformers AI Detection</h3>
+            <p style="color: #155724;">Primary model unavailable. Analysis completed using <strong>Secondary Transformers Model</strong> ({{ model_used }}).</p>
+        </div>
+        {% endif %}
+        
+        <div class="video-info">
+            <h3>📹 Analyzed Video:</h3>
+            <div class="video-url">{{ video_url }}</div>
+        </div>
+        
+        <div class="result-card {% if is_violent %}violent{% else %}non-violent{% endif %}">
+            <div class="prediction-label {% if is_violent %}violent{% else %}non-violent{% endif %}">
+                {% if is_violent %}
+                    ⚠️ {{ prediction }}
+                {% else %}
+                    ✅ {{ prediction }}
+                {% endif %}
+            </div>
+            
+            <div class="confidence-bar">
+                <div class="confidence-bar-label">
+                    <span>Confidence Score</span>
+                    <span>{{ confidence|floatformat:1 }}%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar {% if confidence >= 70 %}high{% elif confidence >= 40 %}medium{% else %}low{% endif %}" 
+                         style="width: {{ confidence }}%">
+                        {{ confidence|floatformat:1 }}%
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>Prediction</label>
+                    <value>{{ prediction }}</value>
+                </div>
+                <div class="info-item">
+                    <label>Confidence</label>
+                    <value>{{ confidence|floatformat:2 }}%</value>
+                </div>
+                <div class="info-item">
+                    <label>Threshold</label>
+                    <value>{{ threshold|floatformat:2 }}</value>
+                </div>
+                <div class="info-item">
+                    <label>Analysis ID</label>
+                    <value>#{{ analysis.id }}</value>
+                </div>
+            </div>
+            
+            <div class="threshold-info">
+                <h4>ℹ️ Understanding the Results:</h4>
+                <p>
+                    <strong>Confidence Score:</strong> Indicates how certain the AI model is about its prediction.
+                    Higher scores mean greater certainty.
+                    <br><br>
+                    <strong>Threshold:</strong> The decision boundary ({{ threshold|floatformat:2 }}) used to classify content.
+                    Scores above this threshold indicate violent content.
+                </p>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <a href="{% url 'violence_detection:index' %}" class="btn btn-primary">
+                🆕 Analyze Another Video
+            </a>
+            
+            <a href="{% url 'violence_detection:history' %}" class="btn btn-secondary">
+                📚 View History
+            </a>
+        </div>
+    </div>
+    
+    <script>
+        // Animate confidence bar on load
+        window.addEventListener('load', function() {
+            const progressBar = document.querySelector('.progress-bar');
+            const width = progressBar.style.width;
+            progressBar.style.width = '0';
+            setTimeout(() => {
+                progressBar.style.width = width;
+            }, 100);
+        });
+    </script>
+</body>
+</html>

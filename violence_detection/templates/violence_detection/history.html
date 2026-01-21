@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis History - Violence Detection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+        
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .analysis-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+        
+        .analysis-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .analysis-card.violent {
+            border-color: #dc3545;
+        }
+        
+        .analysis-card.non-violent {
+            border-color: #28a745;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .card-id {
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+        
+        .card-date {
+            color: #666;
+            font-size: 0.85em;
+        }
+        
+        .prediction-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+        
+        .prediction-badge.violent {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .prediction-badge.non-violent {
+            background: #28a745;
+            color: white;
+        }
+        
+        .card-info {
+            margin-bottom: 15px;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .info-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .info-value {
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .video-url {
+            color: #667eea;
+            font-size: 0.85em;
+            word-break: break-all;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+        }
+        
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);
+        }
+        
+        .back-button {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        
+        .no-results h2 {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+        
+        .no-results p {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Analysis History</h1>
+            <p>Review your past violence detection analyses</p>
+        </div>
+        
+        {% if analyses %}
+        <div class="analysis-grid">
+            {% for analysis in analyses %}
+            <div class="analysis-card {% if 'violence' in analysis.prediction|lower %}violent{% else %}non-violent{% endif %}">
+                <div class="card-header">
+                    <span class="card-id">#{{ analysis.id }}</span>
+                    <span class="card-date">{{ analysis.created_at|date:"M d, Y H:i" }}</span>
+                </div>
+                
+                <div class="prediction-badge {% if 'violence' in analysis.prediction|lower %}violent{% else %}non-violent{% endif %}">
+                    {% if 'violence' in analysis.prediction|lower %}⚠️{% else %}✅{% endif %} {{ analysis.prediction }}
+                </div>
+                
+                <div class="card-info">
+                    <div class="info-row">
+                        <span class="info-label">Confidence</span>
+                        <span class="info-value">{{ analysis.confidence|floatformat:2 }}%</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Threshold</span>
+                        <span class="info-value">{{ analysis.threshold|floatformat:2 }}</span>
+                    </div>
+                    {% if analysis.frame_analysis_done %}
+                    <div class="info-row">
+                        <span class="info-label">Frame Analysis</span>
+                        <span class="info-value">✅ Completed</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Violent Frames</span>
+                        <span class="info-value">{{ analysis.violent_frames }}/{{ analysis.total_frames }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="video-url">
+                    🎬 {{ analysis.video_url|truncatechars:60 }}
+                </div>
+                
+                <div class="card-actions">
+                    <a href="{% url 'violence_detection:view_result' analysis.id %}" class="btn btn-primary">
+                        👁️ View
+                    </a>
+                    {% if analysis.frame_analysis_done %}
+                    <a href="{% url 'violence_detection:frame_analysis' analysis.id %}" class="btn btn-success">
+                        📊 Frames
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-results">
+            <h2>📭</h2>
+            <p>No analyses found. Start by analyzing your first video!</p>
+            <a href="{% url 'violence_detection:index' %}" class="back-button">
+                🚀 Analyze First Video
+            </a>
+        </div>
+        {% endif %}
+        
+        <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 2px solid #e0e0e0;">
+            <a href="{% url 'violence_detection:index' %}" class="back-button">
+                ⬅️ Back to Home
+            </a>
+        </div>
+    </div>
+</body>
+</html>

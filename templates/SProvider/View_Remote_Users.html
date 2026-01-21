@@ -1,0 +1,384 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Users{% endblock %}
+
+{% block content %}
+<style>
+    /* Modern Admin Theme - Light & Professional */
+    :root {
+        --admin-primary: #667eea;
+        --admin-primary-light: #7c8ef0;
+        --admin-secondary: #764ba2;
+        --admin-success: #10b981;
+        --admin-danger: #ef4444;
+        --admin-warning: #f59e0b;
+        --admin-info: #3b82f6;
+        --neutral-50: #fafafa;
+        --neutral-100: #f5f5f5;
+        --neutral-200: #e5e5e5;
+        --neutral-700: #404040;
+        --neutral-800: #262626;
+        --neutral-900: #171717;
+    }
+
+    .admin-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    /* Header Section */
+    .admin-header-card {
+        background: linear-gradient(135deg, var(--admin-primary) 0%, var(--admin-secondary) 100%);
+        border-radius: 20px;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 40px rgba(102, 126, 234, 0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .admin-header-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+
+    .admin-header-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .admin-header-card h1 {
+        color: white;
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .admin-header-card h1 i {
+        font-size: 2.5rem;
+    }
+
+    .admin-header-card p {
+        color: rgba(255,255,255,0.9);
+        font-size: 1.05rem;
+        margin: 0;
+    }
+
+    /* Navigation Tabs */
+    .admin-nav-tabs {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        background: white;
+        padding: 1rem;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .admin-nav-tab {
+        padding: 0.875rem 1.5rem;
+        border-radius: 10px;
+        text-decoration: none !important;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--neutral-700);
+        background: var(--neutral-100);
+    }
+
+    .admin-nav-tab:hover {
+        background: var(--neutral-200);
+        transform: translateY(-2px);
+        text-decoration: none !important;
+        color: var(--neutral-900);
+    }
+
+    .admin-nav-tab.active {
+        background: linear-gradient(135deg, var(--admin-primary) 0%, var(--admin-primary-light) 100%);
+        color: white !important;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .admin-nav-tab-logout {
+        background: linear-gradient(135deg, var(--admin-danger) 0%, #dc2626 100%);
+        color: white !important;
+        margin-left: auto;
+    }
+
+    .admin-nav-tab-logout:hover {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+        color: white !important;
+        transform: translateY(-2px);
+        text-decoration: none !important;
+    }
+
+    /* Stats Cards */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.75rem;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        border-left: 4px solid var(--admin-info);
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    }
+
+    .stat-card-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--admin-info) 0%, var(--admin-primary) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.75rem;
+        margin-bottom: 1rem;
+    }
+
+    .stat-card-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--neutral-900);
+        margin: 0;
+        line-height: 1;
+    }
+
+    .stat-card-label {
+        color: var(--neutral-700);
+        font-size: 0.95rem;
+        font-weight: 500;
+        margin-top: 0.5rem;
+    }
+
+    /* Data Table */
+    .table-container {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+
+    .table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--neutral-200);
+    }
+
+    .table-header h2 {
+        color: var(--neutral-900);
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .data-table thead {
+        background: linear-gradient(135deg, var(--neutral-100) 0%, var(--neutral-50) 100%);
+    }
+
+    .data-table th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 700;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--neutral-800);
+        border-bottom: 2px solid var(--neutral-200);
+    }
+
+    .data-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--neutral-200);
+        color: var(--neutral-700) !important;
+        font-size: 0.95rem;
+    }
+
+    .data-table td strong {
+        color: var(--neutral-900) !important;
+    }
+
+    .data-table tbody tr {
+        transition: all 0.2s ease;
+    }
+
+    .data-table tbody tr:hover {
+        background: var(--neutral-50);
+    }
+
+    .data-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: var(--neutral-700);
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: var(--neutral-300);
+        margin-bottom: 1rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .admin-container {
+            padding: 1rem;
+        }
+
+        .admin-header-card {
+            padding: 1.5rem;
+        }
+
+        .admin-nav-tabs {
+            flex-direction: column;
+        }
+
+        .admin-nav-tab {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+    }
+</style>
+
+<div class="admin-container">
+    <!-- Header -->
+    <div class="admin-header-card">
+        <div class="admin-header-content">
+            <h1>
+                <i class="fas fa-users-cog"></i>
+                User Management
+            </h1>
+            <p>View and manage all registered users</p>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="admin-nav-tabs">
+        <a href="{% url 'View_Remote_Users' %}" class="admin-nav-tab active">
+            <i class="fas fa-users"></i> Registered Users
+        </a>
+        <a href="{% url 'View_Prediction_Of_YouTube_Content_Type' %}" class="admin-nav-tab">
+            <i class="fas fa-search"></i> View Predictions
+        </a>
+        <a href="{% url 'View_Prediction_Of_YouTube_Content_Ratio' %}" class="admin-nav-tab">
+            <i class="fas fa-chart-pie"></i> Analytics & Ratios
+        </a>
+        <a href="{% url 'train_model' %}" class="admin-nav-tab">
+            <i class="fas fa-brain"></i> Train ML Model
+        </a>
+        <a href="{% url 'index' %}" class="admin-nav-tab admin-nav-tab-logout">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-card-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-card-number">{{ objects|length }}</div>
+            <div class="stat-card-label">Total Users</div>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="table-container">
+        <div class="table-header">
+            <h2>
+                <i class="fas fa-table"></i>
+                Registered Users
+            </h2>
+        </div>
+        
+        {% if objects %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th><i class="fas fa-hashtag"></i> ID</th>
+                    <th><i class="fas fa-user"></i> Username</th>
+                    <th><i class="fas fa-envelope"></i> Email</th>
+                    <th><i class="fas fa-phone"></i> Phone</th>
+                    <th><i class="fas fa-city"></i> City</th>
+                    <th><i class="fas fa-map-marker-alt"></i> State</th>
+                    <th><i class="fas fa-globe"></i> Country</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in objects %}
+                <tr>
+                    <td><strong>{{ forloop.counter }}</strong></td>
+                    <td>
+                        <strong style="color: var(--admin-primary);">{{ user.username }}</strong>
+                    </td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.phoneno }}</td>
+                    <td>{{ user.city }}</td>
+                    <td>{{ user.state }}</td>
+                    <td>{{ user.country }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-user-slash"></i>
+            <h3 style="color: var(--neutral-900);">No Users Registered Yet</h3>
+            <p>Users will appear here once they register in the system.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
